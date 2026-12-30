@@ -12,7 +12,7 @@ The connector is intentionally standalone. It does not patch Finmars Core, does 
 - Preserves Finmars instrument identifiers through a configurable instrument column.
 - Batches large watchlists internally while respecting Adanos compare endpoint limits.
 
-Adanos API reference: [https://api.adanos.org/docs/](https://api.adanos.org/docs/)
+Adanos API reference: [https://adanos.com/docs](https://adanos.com/docs)
 
 ## Supported Sources
 

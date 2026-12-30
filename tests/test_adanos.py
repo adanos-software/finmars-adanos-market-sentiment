@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlparse
 
 import httpx
@@ -102,10 +103,11 @@ def test_fetch_compare_batches_symbols_and_preserves_source_query_key(monkeypatc
         )
     )
 
+    first_day = (datetime.now(UTC).date() - timedelta(days=13)).isoformat()
     assert len(calls) == 3
     assert [call["path"] for call in calls] == ["/news/stocks/v1/compare"] * 3
-    assert calls[0]["params"] == {"tickers": "T0,T1,T2,T3,T4,T5,T6,T7,T8,T9", "days": 14}
-    assert calls[2]["params"] == {"tickers": "T20,T21,T22", "days": 14}
+    assert calls[0]["params"] == {"tickers": "T0,T1,T2,T3,T4,T5,T6,T7,T8,T9", "from": first_day}
+    assert calls[2]["params"] == {"tickers": "T20,T21,T22", "from": first_day}
     assert calls[0]["headers"] == {"X-API-Key": "sk_live_test"}
     assert [record.symbol for record in records] == [f"T{i}" for i in range(23)]
 

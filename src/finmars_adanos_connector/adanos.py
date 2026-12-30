@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
@@ -46,11 +47,12 @@ class AdanosClient:
         path, query_key = SOURCE_ENDPOINTS[source]
         headers = {"X-API-Key": api_key}
         records: list[SentimentRecord] = []
+        first_day = (datetime.now(UTC).date() - timedelta(days=days - 1)).isoformat()
 
         try:
             async with httpx.AsyncClient(base_url=base_url.rstrip("/"), timeout=self._timeout) as client:
                 for chunk in _chunks(symbols, MAX_COMPARE_SYMBOLS_PER_REQUEST):
-                    params: dict[str, str | int] = {query_key: ",".join(chunk), "days": days}
+                    params: dict[str, str] = {query_key: ",".join(chunk), "from": first_day}
                     response = await client.get(path, params=params, headers=headers)
                     response.raise_for_status()
                     records.extend(normalize_records(response.json(), source=source))
